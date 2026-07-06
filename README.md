@@ -55,9 +55,22 @@ Every command supports `--json` (versioned via `schemaVersion`) and `--profile <
 - 200-with-`errors` GraphQL responses are treated as failures; rate-limit headers are parsed on every response.
 - See [SECURITY.md](SECURITY.md) for the audited posture.
 
-## Roadmap
+## Additional commands
 
-- OAuth flow and OS-keychain credential backend
-- Agent-session and activity commands (Linear agents developer preview)
-- GraphQL codegen from schema introspection with a deprecation guard in CI
-- Project read commands and pagination flags
+```bash
+linx auth login --oauth --client-id YOUR_APP    # OAuth2 code flow (loopback + state check;
+                                                # secret from LINEAR_OAUTH_CLIENT_SECRET)
+linx auth login --keychain                      # macOS: token lives in the OS keychain
+linx project ls --limit 50 --after CURSOR       # projects with pagination
+linx issue ls --after CURSOR                    # cursor pagination everywhere
+linx agent context SESSION_ID                   # agent session timeline
+linx agent post SESSION_ID --type action --body "Running tests"
+npm run check-deprecations -- --schema-file schema.json   # fails on removed fields
+```
+
+The deprecation guard extracts every field selected by the CLI's GraphQL operations and fails the build when a field disappears from the schema (offline via `--schema-file`, live via `LINEAR_API_KEY`). Linear's agent API is a developer preview — the guard is what keeps those operations honest.
+
+## Known limitations
+
+- Keychain storage is macOS-only; other platforms use the 0600 file backend.
+- Publishing to npm needs the trusted-publisher config on npmjs.com plus a version tag (workflow already shipped).

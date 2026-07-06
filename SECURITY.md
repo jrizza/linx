@@ -1,6 +1,6 @@
 # Security posture — linx
 
-Last audited: 2026-07-06 (scripted audit, all checks passing).
+Last audited: 2026-07-06, rerun after roadmap completion (scripted audit, all checks passing).
 
 ## Credential handling
 - Tokens come from `LINEAR_API_KEY` or the profile store; there is no `--token` flag anywhere and tokens are never echoed (verified at runtime by the audit).
