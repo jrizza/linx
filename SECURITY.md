@@ -26,4 +26,4 @@ Last audited: 2026-07-06 (scripted audit, all checks passing).
 - File-backend token storage pending OS-keychain integration.
 - Release signing / npm provenance pipeline is the final roadmap phase.
 
-Shared threat model: see the workspace PLAN.md.
+Threat model summary: token leakage (env/keychain-bound, redaction), webhook spoofing/replay (raw-body verification), rate-limit exhaustion (budget-aware scheduling), over-privileged writes (dry-run defaults, destructive gates), supply chain (OIDC trusted publishing, zero runtime deps).
