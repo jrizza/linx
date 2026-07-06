@@ -3,6 +3,7 @@ import { attachCommand } from "./attach.js";
 import { authCommand } from "./auth.js";
 import { cycleCommand } from "./cycle.js";
 import { issueCommand } from "./issue.js";
+import { agentCommand, projectCommand } from "./project-agent.js";
 import { webhookCommand } from "./webhook.js";
 import { whoamiCommand } from "./whoami.js";
 import { workCommand } from "./work.js";
@@ -24,4 +25,6 @@ export const registry: Record<string, Command> = {
   webhook: webhookCommand,
   work: workCommand,
   attach: attachCommand,
+  project: projectCommand,
+  agent: agentCommand,
 };

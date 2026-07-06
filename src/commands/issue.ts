@@ -61,6 +61,7 @@ async function ls(args: string[], ctx: CommandContext): Promise<number> {
       team: { type: "string" },
       state: { type: "string" },
       limit: { type: "string", default: "25" },
+      after: { type: "string" },
     },
     strict: false,
   });
@@ -80,7 +81,11 @@ async function ls(args: string[], ctx: CommandContext): Promise<number> {
     filter.assignee = { id: { eq: viewer.data.viewer.id } };
   }
 
-  const result = await client.request<IssuesResult>(ISSUES_QUERY, { filter, first: limit });
+  const result = await client.request<IssuesResult>(ISSUES_QUERY, {
+    filter,
+    first: limit,
+    ...(values.after ? { after: String(values.after) } : {}),
+  });
   const { nodes, pageInfo } = result.data.issues;
   emit(ctx, { issues: nodes, pageInfo }, () => renderIssues(nodes));
   return EXIT.OK;

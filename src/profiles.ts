@@ -3,20 +3,21 @@
  *
  * Resolution order: ${ENV_TOKEN} env var > named profile > "default" profile.
  * Profiles live in ~/.config/linx/profiles.json with 0600 permissions.
- * OS-keychain backend is the target (tracked in the roadmap); this file
- * backend is the documented fallback. Token values are never logged.
+ * On macOS the token itself can live in the OS keychain ("keychain" mode);
+ * the file then stores only metadata. Token values are never logged.
  */
 import { mkdirSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { Keychain } from "./auth/keychain.js";
 import { CliError, EXIT } from "./exit-codes.js";
 
 export const ENV_TOKEN = "LINEAR_API_KEY";
 
 export interface Profile {
-  /** Auth mode; "pat" for personal tokens, "oauth" reserved for later tasks. */
-  mode: "pat" | "oauth";
-  token: string;
+  /** "keychain" profiles store no token in the file — only in the OS keychain. */
+  mode: "pat" | "oauth" | "keychain";
+  token?: string;
   /** Optional default scope (e.g. team). */
   defaultTeam?: string;
 }
@@ -48,7 +49,10 @@ export function listProfiles(): string[] {
   return Object.keys(load().profiles);
 }
 
-export function resolveToken(profileName?: string): {
+export function resolveToken(
+  profileName?: string,
+  keychain: Pick<Keychain, "get"> = new Keychain(),
+): {
   token: string;
   source: string;
 } {
@@ -57,6 +61,10 @@ export function resolveToken(profileName?: string): {
   const file = load();
   const name = profileName ?? "default";
   const profile = file.profiles[name];
+  if (profile?.mode === "keychain") {
+    const token = keychain.get(name);
+    if (token) return { token, source: `keychain:${name}` };
+  }
   if (profile?.token) return { token: profile.token, source: `profile:${name}` };
   throw new CliError(
     `no credentials: set ${ENV_TOKEN} or run \`linx auth login\`` +

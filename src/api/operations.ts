@@ -253,3 +253,78 @@ export interface AttachmentCreateResult {
     attachment: { id: string; url: string; title: string } | null;
   };
 }
+
+// ---- Projects and pagination (LNX-03 completion) ----
+
+export const PROJECTS_QUERY = /* GraphQL */ `
+  query Projects($first: Int!, $after: String) {
+    projects(first: $first, after: $after) {
+      nodes {
+        id
+        name
+        state
+        progress
+        targetDate
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+    }
+  }
+`;
+
+export interface ProjectSummary {
+  id: string;
+  name: string;
+  state: string;
+  progress: number;
+  targetDate: string | null;
+}
+
+export interface ProjectsResult {
+  projects: { nodes: ProjectSummary[]; pageInfo: PageInfo };
+}
+
+// ---- Agent sessions (LNX-07; Linear agents developer preview) ----
+
+export const AGENT_SESSION_QUERY = /* GraphQL */ `
+  query AgentSession($id: String!) {
+    agentSession(id: $id) {
+      id
+      status
+      createdAt
+      issue { id identifier title }
+      activities {
+        nodes {
+          id
+          createdAt
+          content
+        }
+      }
+    }
+  }
+`;
+
+export const AGENT_ACTIVITY_CREATE_MUTATION = /* GraphQL */ `
+  mutation AgentActivityCreate($input: AgentActivityCreateInput!) {
+    agentActivityCreate(input: $input) {
+      success
+      agentActivity { id }
+    }
+  }
+`;
+
+export interface AgentSessionResult {
+  agentSession: {
+    id: string;
+    status: string;
+    createdAt: string;
+    issue: { id: string; identifier: string; title: string } | null;
+    activities: { nodes: Array<{ id: string; createdAt: string; content: unknown }> };
+  } | null;
+}
+
+export interface AgentActivityCreateResult {
+  agentActivityCreate: { success: boolean; agentActivity: { id: string } | null };
+}
