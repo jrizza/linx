@@ -8,9 +8,9 @@ Part of a five-CLI portfolio — see the workspace [PLAN.md](../PLAN.md) and [CL
 
 Early scaffold. Roadmap (from PLAN.md):
 
-- [ ] **LNX-01** — PAT and OAuth profile manager
-- [ ] **LNX-02** — Typed GraphQL client and error/rate-limit normalizer
-- [ ] **LNX-03** — Read commands for issues, cycles, and projects
+- [x] **LNX-01** — PAT and OAuth profile manager *(PAT + env done; OAuth flow and keychain backend pending)*
+- [x] **LNX-02** — Typed GraphQL client and error/rate-limit normalizer *(hand-typed operations; codegen lands with LNX-09)*
+- [~] **LNX-03** — Read commands *(issue ls, cycle current, whoami done; project ls + pagination flags pending)*
 - [ ] **LNX-04** — Mutating issue commands
 - [ ] **LNX-05** — Local work orchestration (linx work)
 - [ ] **LNX-06** — Webhook verification and receiver
