@@ -12,10 +12,10 @@ Early scaffold. Roadmap (from PLAN.md):
 - [x] **LNX-02** — Typed GraphQL client and error/rate-limit normalizer *(hand-typed operations; codegen lands with LNX-09)*
 - [~] **LNX-03** — Read commands *(issue ls, cycle current, whoami done; project ls + pagination flags pending)*
 - [x] **LNX-04** — Mutating issue commands *(create/comment/start/close with --dry-run; no-op transition detection)*
-- [ ] **LNX-05** — Local work orchestration (linx work)
-- [~] **LNX-06** — Webhook verification *(timing-safe HMAC + replay-window verifier and `webhook verify` done; HTTP receiver pending)*
+- [x] **LNX-05** — Local work orchestration *(deterministic branch + agent context file; offline via --issue-file; idempotent re-run)*
+- [x] **LNX-06** — Webhook verification and receiver *(verifier + HTTP server: 401 on any failure, body parsed only after verification)*
 - [ ] **LNX-07** — Agent session and activity commands
-- [ ] **LNX-08** — Attachment and external URL sync
+- [x] **LNX-08** — Attachment sync *(attach command; idempotent via Linear issue+url dedup)*
 - [ ] **LNX-09** — Manifest installer and deprecation guard
 
 ## Usage

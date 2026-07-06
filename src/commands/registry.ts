@@ -1,9 +1,11 @@
 import type { OutputOptions } from "../output.js";
+import { attachCommand } from "./attach.js";
 import { authCommand } from "./auth.js";
 import { cycleCommand } from "./cycle.js";
 import { issueCommand } from "./issue.js";
 import { webhookCommand } from "./webhook.js";
 import { whoamiCommand } from "./whoami.js";
+import { workCommand } from "./work.js";
 
 export interface CommandContext extends OutputOptions {
   profile?: string;
@@ -20,4 +22,6 @@ export const registry: Record<string, Command> = {
   issue: issueCommand,
   cycle: cycleCommand,
   webhook: webhookCommand,
+  work: workCommand,
+  attach: attachCommand,
 };

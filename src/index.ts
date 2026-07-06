@@ -4,35 +4,40 @@
  *
  * Global flags: --json, --profile <name>. Exit codes per shared contract.
  */
-import { parseArgs } from "node:util";
 import { CliError, EXIT } from "./exit-codes.js";
 import { emit, fail, type OutputOptions } from "./output.js";
 import { registry } from "./commands/registry.js";
 
 async function main(): Promise<number> {
-  const { values, positionals } = parseArgs({
-    args: process.argv.slice(2),
-    options: {
-      json: { type: "boolean", default: false },
-      profile: { type: "string" },
-      help: { type: "boolean", short: "h", default: false },
-      version: { type: "boolean", default: false },
-    },
-    allowPositionals: true,
-    strict: false,
-  });
+  // Manual global-flag scan: parseArgs(strict:false) would swallow the
+  // values of unknown string flags meant for subcommands.
+  const argv = process.argv.slice(2);
+  const rest: string[] = [];
+  let json = false;
+  let help = false;
+  let version = false;
+  let profile: string | undefined;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--json") json = true;
+    else if (arg === "--help" || arg === "-h") help = true;
+    else if (arg === "--version") version = true;
+    else if (arg === "--profile") profile = argv[++i];
+    else if (arg.startsWith("--profile=")) profile = arg.slice("--profile=".length);
+    else rest.push(arg);
+  }
 
-  const opts: OutputOptions = { json: Boolean(values.json) };
+  const opts: OutputOptions = { json };
 
-  if (values.version) {
+  if (version) {
     emit(opts, { name: "linx", version: VERSION }, () => `linx ${VERSION}`);
     return EXIT.OK;
   }
 
-  const [command, ...rest] = positionals.map(String);
-  if (values.help || !command) {
+  const [command, ...args] = rest;
+  if (help || !command) {
     printHelp();
-    return command || values.help ? EXIT.OK : EXIT.VALIDATION;
+    return command || help ? EXIT.OK : EXIT.VALIDATION;
   }
 
   const handler = registry[command];
@@ -42,10 +47,7 @@ async function main(): Promise<number> {
   }
 
   try {
-    return await handler.run(rest, {
-      json: opts.json,
-      profile: typeof values.profile === "string" ? values.profile : undefined,
-    });
+    return await handler.run(args, { json, profile });
   } catch (err) {
     if (err instanceof CliError) {
       fail(opts, err.message);

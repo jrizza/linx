@@ -235,3 +235,21 @@ export function pickState(
     .filter((s) => s.type === type)
     .sort((a, b) => a.position - b.position)[0];
 }
+
+// ---- Attachments (LNX-08) ----
+
+export const ATTACHMENT_CREATE_MUTATION = /* GraphQL */ `
+  mutation AttachmentCreate($input: AttachmentCreateInput!) {
+    attachmentCreate(input: $input) {
+      success
+      attachment { id url title }
+    }
+  }
+`;
+
+export interface AttachmentCreateResult {
+  attachmentCreate: {
+    success: boolean;
+    attachment: { id: string; url: string; title: string } | null;
+  };
+}
