@@ -11,9 +11,9 @@ Early scaffold. Roadmap (from PLAN.md):
 - [x] **LNX-01** — PAT and OAuth profile manager *(PAT + env done; OAuth flow and keychain backend pending)*
 - [x] **LNX-02** — Typed GraphQL client and error/rate-limit normalizer *(hand-typed operations; codegen lands with LNX-09)*
 - [~] **LNX-03** — Read commands *(issue ls, cycle current, whoami done; project ls + pagination flags pending)*
-- [ ] **LNX-04** — Mutating issue commands
+- [x] **LNX-04** — Mutating issue commands *(create/comment/start/close with --dry-run; no-op transition detection)*
 - [ ] **LNX-05** — Local work orchestration (linx work)
-- [ ] **LNX-06** — Webhook verification and receiver
+- [~] **LNX-06** — Webhook verification *(timing-safe HMAC + replay-window verifier and `webhook verify` done; HTTP receiver pending)*
 - [ ] **LNX-07** — Agent session and activity commands
 - [ ] **LNX-08** — Attachment and external URL sync
 - [ ] **LNX-09** — Manifest installer and deprecation guard

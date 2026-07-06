@@ -118,3 +118,120 @@ export interface CurrentCycleResult {
     nodes: Array<{ id: string; key: string; activeCycle: CycleSummary | null }>;
   };
 }
+
+// ---- Mutations (LNX-04) ----
+
+export const TEAM_BY_KEY_QUERY = /* GraphQL */ `
+  query TeamByKey($teamKey: String!) {
+    teams(filter: { key: { eq: $teamKey } }, first: 1) {
+      nodes {
+        id
+        key
+        states {
+          nodes {
+            id
+            name
+            type
+            position
+          }
+        }
+      }
+    }
+  }
+`;
+
+export const ISSUE_BY_ID_QUERY = /* GraphQL */ `
+  query IssueById($id: String!) {
+    issue(id: $id) {
+      id
+      identifier
+      title
+      state { id name type }
+      team {
+        id
+        key
+        states {
+          nodes { id name type position }
+        }
+      }
+    }
+  }
+`;
+
+export const ISSUE_CREATE_MUTATION = /* GraphQL */ `
+  mutation IssueCreate($input: IssueCreateInput!) {
+    issueCreate(input: $input) {
+      success
+      issue { id identifier title url }
+    }
+  }
+`;
+
+export const ISSUE_UPDATE_MUTATION = /* GraphQL */ `
+  mutation IssueUpdate($id: String!, $input: IssueUpdateInput!) {
+    issueUpdate(id: $id, input: $input) {
+      success
+      issue { id identifier state { id name type } }
+    }
+  }
+`;
+
+export const COMMENT_CREATE_MUTATION = /* GraphQL */ `
+  mutation CommentCreate($input: CommentCreateInput!) {
+    commentCreate(input: $input) {
+      success
+      comment { id url }
+    }
+  }
+`;
+
+export interface WorkflowStateRef {
+  id: string;
+  name: string;
+  type: string;
+  position: number;
+}
+
+export interface TeamByKeyResult {
+  teams: {
+    nodes: Array<{ id: string; key: string; states: { nodes: WorkflowStateRef[] } }>;
+  };
+}
+
+export interface IssueByIdResult {
+  issue: {
+    id: string;
+    identifier: string;
+    title: string;
+    state: { id: string; name: string; type: string };
+    team: { id: string; key: string; states: { nodes: WorkflowStateRef[] } };
+  } | null;
+}
+
+export interface IssueCreateResult {
+  issueCreate: {
+    success: boolean;
+    issue: { id: string; identifier: string; title: string; url: string } | null;
+  };
+}
+
+export interface IssueUpdateResult {
+  issueUpdate: {
+    success: boolean;
+    issue: { id: string; identifier: string; state: { id: string; name: string; type: string } } | null;
+  };
+}
+
+export interface CommentCreateResult {
+  commentCreate: { success: boolean; comment: { id: string; url: string } | null };
+}
+
+/** Picks the team's first state of a given type by board position. */
+export function pickState(
+  states: WorkflowStateRef[],
+  type: "started" | "completed",
+): WorkflowStateRef | undefined {
+  return states
+    .filter((s) => s.type === type)
+    .sort((a, b) => a.position - b.position)[0];
+}
