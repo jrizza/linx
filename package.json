@@ -1,0 +1,24 @@
+{
+  "name": "linx",
+  "version": "0.0.1",
+  "description": "Operator-grade Linear workflow CLI with agent support",
+  "type": "module",
+  "bin": {
+    "linx": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^24.0.0"
+  }
+}
